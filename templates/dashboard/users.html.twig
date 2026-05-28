@@ -1,0 +1,93 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Utilisateurs{% endblock %}
+
+{% block body %}
+    <div class="admin-container">
+        <h1>Liste des utilisateurs</h1>
+
+        {% set list = users['hydra:member'] is defined ? users['hydra:member'] : (users['items'] is defined ? users['items'] : users) %}
+
+        {% if list is empty %}
+            <p>Aucun utilisateur trouvé.</p>
+        {% else %}
+            <table class="table">
+                <thead>
+                    <tr><th>Id</th><th>Nom</th><th>Prénom</th><th>Email</th><th>Pseudo</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for u in list %}
+                        <tr>
+                            <td>{{ u.id }}</td>
+                            <td>{{ u.nom }}</td>
+                            <td>{{ u.prenom }}</td>
+                            <td>{{ u.email }}</td>
+                            <td>{{ u.pseudo }}</td>
+                            <td>
+                                <a href="{{ path('app_admin_user_edit', {'id': u.id}) }}">Éditer</a>
+
+                                <form method="post" action="{{ path('app_admin_user_assign_exercice', {'id': u.id}) }}" class="inline-form">
+                                    <label class="small-label" for="exercice_{{ u.id }}">Affecter un exercice</label>
+                                    <select id="exercice_{{ u.id }}" name="exercice_id" required>
+                                        <option value="">Choisir</option>
+                                        {% for ex in exercices|default([]) %}
+                                            <option value="{{ ex.id }}">#{{ ex.id }} - {{ ex.titre|default('Sans titre') }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn-mini">Affecter</button>
+                                </form>
+
+                                <form method="post"
+                                      action="{{ path('app_admin_user_delete', {'id': u.id}) }}"
+                                      class="inline-form js-delete-user-form"
+                                      data-user-id="{{ u.id }}"
+                                      data-user-name="{{ (u.nom|default('') ~ ' ' ~ u.prenom|default(''))|trim }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_user_' ~ u.id) }}">
+                                    <input type="hidden" name="confirm_phrase" value="">
+                                    <input type="hidden" name="confirm_user_id" value="">
+                                    <button type="submit" class="btn-mini btn-danger">Supprimer</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+
+        <a href="{{ path('app_admin_accueil') }}" class="btn-muted">Retour</a>
+    </div>
+
+    <script>
+        (function () {
+            const forms = document.querySelectorAll('.js-delete-user-form');
+            forms.forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    const userId = form.getAttribute('data-user-id');
+                    const userName = form.getAttribute('data-user-name') || ('Utilisateur #' + userId);
+
+                    if (!confirm('Confirmer la suppression de ' + userName + ' ?')) {
+                        event.preventDefault();
+                        return;
+                    }
+
+                    const phrase = prompt('Deuxieme validation: tapez SUPPRIMER pour confirmer.');
+                    if (phrase !== 'SUPPRIMER') {
+                        alert('Suppression annulee: la phrase de validation est incorrecte.');
+                        event.preventDefault();
+                        return;
+                    }
+
+                    const typedId = prompt('Derniere verification: tapez l\'ID utilisateur (' + userId + ').');
+                    if (String(typedId || '').trim() !== String(userId)) {
+                        alert('Suppression annulee: ID non valide.');
+                        event.preventDefault();
+                        return;
+                    }
+
+                    form.querySelector('input[name="confirm_phrase"]').value = phrase;
+                    form.querySelector('input[name="confirm_user_id"]').value = typedId;
+                });
+            });
+        })();
+    </script>
+{% endblock %}

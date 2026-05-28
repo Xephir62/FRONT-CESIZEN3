@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modules{% endblock %}
+
+{% block body %}
+    <div class="admin-container">
+        <div class="admin-header fade-in">
+            <h1>Ressources</h1>
+            <p>Créer une nouvelle ressource pour l’espace admin.</p>
+        </div>
+
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success">{{ message }}</div>
+        {% endfor %}
+
+        {% if error is defined and error %}
+            <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" class="admin-form">
+            <div class="form-row">
+                <label for="titre">Titre</label>
+                <input id="titre" name="titre" value="{{ form_data.titre|default('') }}" required>
+            </div>
+
+            <div class="form-row">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" required>{{ form_data.description|default('') }}</textarea>
+            </div>
+
+            <div class="form-row">
+                <label for="lien">Lien / URL</label>
+                <input id="lien" name="lien" type="url" value="{{ form_data.lien|default('') }}" placeholder="https://..." required>
+            </div>
+
+            <div class="form-row">
+                <label for="type">Type</label>
+                <select id="type" name="type" required>
+                    <option value="">Choisir un type</option>
+                    <option value="pdf" {{ form_data.type|default('') == 'pdf' ? 'selected' : '' }}>PDF</option>
+                    <option value="video" {{ form_data.type|default('') == 'video' ? 'selected' : '' }}>Vidéo</option>
+                    <option value="lien" {{ form_data.type|default('') == 'lien' ? 'selected' : '' }}>Lien</option>
+                    <option value="autre" {{ form_data.type|default('') == 'autre' ? 'selected' : '' }}>Autre</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label for="image">Image</label>
+                <input id="image" name="image" type="file" accept="image/*">
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn-animated">Créer la ressource</button>
+                <a href="{{ path('app_admin_accueil') }}" class="link-muted">Annuler</a>
+            </div>
+        </form>
+
+        <div class="admin-footer">
+            <a href="{{ path('app_admin_accueil') }}" class="btn-muted">← Retour au tableau de bord</a>
+        </div>
+    </div>
+{% endblock %}

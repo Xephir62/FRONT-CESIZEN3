@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Éditer utilisateur{% endblock %}
+
+{% block body %}
+
+    <div class="admin-container">
+        <h1>Éditer utilisateur</h1>
+
+        {% if error %}
+            <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+
+        <form method="post" class="admin-form">
+            <div class="form-row">
+                <label>Nom</label>
+                <input name="nom" value="{{ user.nom|default('') }}">
+            </div>
+            <div class="form-row">
+                <label>Prénom</label>
+                <input name="prenom" value="{{ user.prenom|default('') }}">
+            </div>
+            <div class="form-row">
+                <label>Téléphone</label>
+                <input name="telephone" value="{{ user.telephone|default('') }}">
+            </div>
+            <div class="form-row">
+                <label>Email</label>
+                <input name="email" value="{{ user.email|default('') }}">
+            </div>
+            <div class="form-row">
+                <label>Pseudo</label>
+                <input name="pseudo" value="{{ user.pseudo|default('') }}">
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn-animated">Enregistrer</button>
+                <a href="{{ path('app_admin_users') }}" class="link-muted">Annuler</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

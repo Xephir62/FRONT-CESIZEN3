@@ -1,0 +1,52 @@
+       {%    extends 'base.html.twig' %}
+
+{% block title %}Admin Accueil{% endblock %}
+
+{% block body %}
+    <div class="container admin-container">
+        <div class="admin-header fade-in">
+            <h1>👨‍💼 Tableau de bord Administrateur</h1>
+            <p>Gestion et supervision de CesiZen</p>
+        </div>
+
+        <div class="admin-grid">
+            <div class="admin-card">
+                <div class="card-header">👥 Utilisateurs</div>
+                <div class="card-body">
+                    <p>Gérer les utilisateurs et leurs rôles</p>
+                    <a href="{{ path('app_admin_users') }}" class="btn-admin">Voir les utilisateurs</a>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <div class="card-header">🏋️‍♂️ Exercice</div>
+                <div class="card-body">
+                    <p>Créer et gérer les exercices</p>
+                    <a href="{{ path('app_admin_exercice') }}" class="btn-admin">Créer un exercice</a>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <div class="card-header">📊 Statistiques</div>
+                <div class="card-body">
+                    <p>Consulter les statistiques et rapports</p>
+                    <a href="{{ path('app_admin_stats') }}" class="btn-admin">Voir les stats</a>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <div class="card-header">⚙️ Configuration</div>
+                <div class="card-body">
+                    <p>Paramètres et configuration de l'application</p>
+                    <a href="{{ path('app_admin_moduleok') }}" class="btn-admin">Configurer</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-footer">
+            <a href="{{ path('app_logout') }}" class="btn-logout">Se déconnecter</a>
+        </div>
+    </div>
+
+    {# Styles moved to assets/styles/app.css for consistency #}
+{% endblock %}

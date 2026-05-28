@@ -1,0 +1,210 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Paramètres{% endblock %}
+
+{% block body %}
+    <div class="container settings-container">
+        <div class="settings-card fade-in">
+            <div class="settings-header">
+                <div>
+                    <div class="hero-badge">Mon profil</div>
+                    <h1>Paramètres du compte</h1>
+                    <p>Modifie ici toutes les données de ton utilisateur.</p>
+                </div>
+                <a href="{{ path('app_accueil') }}" class="btn-link">Retour à l'accueil</a>
+            </div>
+
+            {% if success %}
+                <div class="alert alert-success">{{ success }}</div>
+            {% endif %}
+
+            {% if error %}
+                <div class="alert alert-error">{{ error }}</div>
+            {% endif %}
+
+            <form method="post" class="settings-form">
+                <div class="form-grid">
+                    <div class="form-row">
+                        <label for="nom">Nom</label>
+                        <input id="nom" name="nom" value="{{ user.nom|default('') }}" required>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="prenom">Prénom</label>
+                        <input id="prenom" name="prenom" value="{{ user.prenom|default('') }}" required>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="telephone">Téléphone</label>
+                        <input id="telephone" name="telephone" value="{{ user.telephone|default('') }}">
+                    </div>
+
+                    <div class="form-row">
+                        <label for="email">Email</label>
+                        <input id="email" name="email" type="email" value="{{ user.email|default('') }}" required>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="pseudo">Pseudo</label>
+                        <input id="pseudo" name="pseudo" value="{{ user.pseudo|default('') }}" required>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="age">Âge</label>
+                        <input id="age" name="age" type="number" min="0" max="120" value="{{ user.age|default('') }}">
+                    </div>
+                </div>
+
+                <div class="summary-box">
+                    <h2>Résumé du compte</h2>
+                    <ul>
+                        <li><strong>ID :</strong> {{ user.id|default('—') }}</li>
+                        <li><strong>Nom complet :</strong> {{ (user.prenom|default('') ~ ' ' ~ user.nom|default(''))|trim }}</li>
+                        <li><strong>Email :</strong> {{ user.email|default('—') }}</li>
+                        <li><strong>Pseudo :</strong> {{ user.pseudo|default('—') }}</li>
+                    </ul>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn-animated">Enregistrer les modifications</button>
+                    <a href="{{ path('app_accueil') }}" class="link-muted">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <style>
+        .settings-container {
+            max-width: 980px;
+            margin: 40px auto;
+            padding: 0 16px;
+        }
+
+        .settings-card {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: 20px;
+            padding: 36px;
+            box-shadow: 0 20px 60px rgba(15, 23, 42, 0.08);
+        }
+
+        .settings-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            align-items: flex-start;
+            margin-bottom: 24px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            margin-bottom: 12px;
+            border-radius: 999px;
+            background: rgba(37, 99, 235, 0.1);
+            color: #1d4ed8;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .settings-header h1 {
+            margin: 0 0 8px;
+            font-size: 32px;
+            color: #0f172a;
+        }
+
+        .settings-header p {
+            margin: 0;
+            color: #64748b;
+        }
+
+        .btn-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 16px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #0f172a;
+            background: rgba(15, 23, 42, 0.06);
+            font-weight: 700;
+        }
+
+        .settings-form {
+            display: grid;
+            gap: 24px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .form-row label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .form-row input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            font-size: 15px;
+        }
+
+        .summary-box {
+            padding: 20px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #ecfeff 0%, #eef2ff 100%);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        .summary-box h2 {
+            margin: 0 0 12px;
+            font-size: 20px;
+            color: #0f172a;
+        }
+
+        .summary-box ul {
+            margin: 0;
+            padding-left: 18px;
+            color: #334155;
+        }
+
+        .summary-box li + li {
+            margin-top: 8px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .btn-animated {
+            border: 0;
+            cursor: pointer;
+        }
+
+        @media (max-width: 760px) {
+            .settings-header,
+            .form-grid {
+                grid-template-columns: 1fr;
+                display: grid;
+            }
+
+            .settings-header {
+                display: grid;
+            }
+        }
+    </style>
+{% endblock %}

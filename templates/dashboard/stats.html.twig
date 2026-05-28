@@ -1,0 +1,132 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Statistiques{% endblock %}
+
+{% block body %}
+    <div class="admin-container">
+        <div class="admin-header fade-in">
+            <h1>📈 Statistiques Administrateur</h1>
+            <p>Vue consolidée des utilisateurs et tendances</p>
+        </div>
+
+        {% if fetch_error is not empty %}
+            <div class="alert alert-error">Erreur lors du chargement des données : {{ fetch_error }}</div>
+        {% endif %}
+
+        {% if user_stats is defined %}
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-title">Total utilisateurs</div>
+                    <div class="stat-value">{{ user_stats.total }}</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-title">Âge (moy / min / max)</div>
+                    <div class="stat-value">
+                        {% if user_stats.ages.avg is not null %}
+                            {{ user_stats.ages.avg|round(1) }} ans &nbsp; / &nbsp; {{ user_stats.ages.min }} &nbsp; / &nbsp; {{ user_stats.ages.max }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="stat-card roles-card">
+                    <div class="stat-title">Répartition par rôle</div>
+                    <div class="stat-list">
+                        {% if user_stats.roles is empty %}
+                            <div class="role-item">Aucun rôle détecté</div>
+                        {% else %}
+                            {% for role, count in user_stats.roles %}
+                                <div class="role-item"><strong>{{ role }}</strong>: <span class="role-count">{{ count }}</span></div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {% if user_stats.registrations is not empty %}
+                <div class="registrations-card">
+                    <div class="stat-title">Inscriptions par mois</div>
+                    <div class="reg-list">
+                        {% for month, c in user_stats.registrations %}
+                            <div class="reg-row">
+                                <div class="reg-month">{{ month }}</div>
+                                <div class="reg-bar" style="--w: {{ (c / (user_stats.total ?: 1) * 100)|round(1) }}%">
+                                    <div class="reg-count">{{ c }}</div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="admin-footer">
+                <a href="{{ path('app_admin_users') }}" class="btn-admin">Voir la liste des utilisateurs</a>
+                <a href="{{ path('app_admin_accueil') }}" class="btn-muted">← Retour au tableau</a>
+            </div>
+        {% endif %}
+
+    </div>
+{% endblock %}
+
+{% block styles %}
+    <style>
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin: 20px 0;
+        }
+        .stat-card {
+            background: #fff;
+            padding: 18px;
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+        }
+        .roles-card .stat-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+        }
+        .role-item {
+            background: #f8fafc;
+            border: 1px solid #eef2f7;
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .role-count {
+            color: #0f172a;
+            margin-left: 6px;
+            font-weight: 700;
+        }
+        .registrations-card .reg-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 6px 0;
+        }
+        .reg-bar {
+            height: 18px;
+            background: linear-gradient(90deg, #60a5fa, #3b82f6);
+            border-radius: 8px;
+            width: var(--w, 10%);
+            position: relative;
+            min-width: 30px;
+        }
+        .reg-count {
+            position: absolute;
+            right: 6px;
+            top: 0;
+            font-size: 12px;
+            color: white;
+            line-height: 18px;
+            font-weight: 600;
+            padding-right: 6px;
+        }
+        @media (max-width: 900px) {
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+{% endblock %}

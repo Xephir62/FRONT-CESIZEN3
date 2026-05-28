@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription{% endblock %}
+
+{% block body %}
+    <div class="container auth-card fade-in">
+        <div class="logo-spot">
+            <img src="{{ asset('images/cesize-logo.svg') }}" alt="CesiZen">
+        </div>
+
+        <h1>Inscription</h1>
+
+        {% if success %}
+            <div class="alert alert-success">{{ success }}</div>
+        {% endif %}
+
+        {% if error %}
+            <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+
+        <form method="post" id="registerForm">
+            <div class="form-row">
+                <span class="input-icon">👤</span>
+                <label for="nom">Nom</label>
+                <input id="nom" name="nom" type="text" required>
+            </div>
+
+            <div class="form-row">
+                <span class="input-icon">👥</span>
+                <label for="prenom">Prénom</label>
+                <input id="prenom" name="prenom" type="text" required>
+            </div>
+
+            <div class="form-row">
+                <span class="input-icon">📞</span>
+                <label for="telephone">Téléphone</label>
+                <input id="telephone" name="telephone" type="tel" required>
+            </div>
+
+            <div class="form-row">
+                <span class="input-icon">📧</span>
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" required>
+            </div>
+
+            <div class="form-row">
+                <span class="input-icon">🎂</span>
+                <label for="age">Âge</label>
+                <input id="age" name="age" type="number" min="0" max="120" required>
+            </div>
+
+            <div class="form-row">
+                <span class="input-icon">💬</span>
+                <label for="pseudo">Pseudo</label>
+                <input id="pseudo" name="pseudo" type="text" required>
+            </div>
+
+            <div class="form-row">
+                <span class="input-icon">🔒</span>
+                <label for="password">Mot de passe</label>
+                <input id="password" name="password" type="password" required>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn-animated">S'inscrire</button>
+                <a href="{{ path('app_login') }}" class="link-muted">Déjà un compte ?</a>
+            </div>
+        </form>
+
+        <script>
+            (function(){
+                const form = document.getElementById('registerForm');
+                if(form){
+                    form.addEventListener('submit', function(e){
+                        const required = ['nom','prenom','telephone','email','pseudo','password','age'];
+                        for(const id of required){
+                            const el = document.getElementById(id);
+                            if(!el || !el.value.trim()){ e.preventDefault(); alert('Veuillez remplir tous les champs'); return false; }
+                        }
+                        const btn = form.querySelector('button[type=submit]'); if(btn){ btn.disabled=true; btn.textContent='Envoi...'; }
+                    });
+                }
+            })();
+        </script>
+    </div>
+{% endblock %}

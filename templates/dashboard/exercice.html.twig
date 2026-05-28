@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Exercices{% endblock %}
+
+{% block body %}
+    <div class="admin-container">
+        <div class="admin-header fade-in">
+            <h1>🏋️‍♂️ Créer un exercice</h1>
+            <p>Créer et personnaliser un nouvel exercice</p>
+        </div>
+
+        <form method="post" class="admin-form">
+            <p class="helper">L'exercice sera automatiquement rattaché à l'utilisateur connecté.</p>
+
+            <div class="form-row">
+                <label>Titre</label>
+                <input name="title" required>
+            </div>
+            <div class="form-row">
+                <label>Description / contenu</label>
+                <textarea name="description" required></textarea>
+            </div>
+            <div class="form-row">
+                <label>Inspiration (secondes)</label>
+                <input type="number" name="inspiration_seconde" min="1" value="4">
+            </div>
+            <div class="form-row age-row">
+                <div class="col">
+                    <label>Âge minimum (ans)</label>
+                    <input type="number" name="age_min" min="0" max="120" placeholder="Ex: 10">
+                </div>
+                <div class="col">
+                    <label>Âge maximum (ans)</label>
+                    <input type="number" name="age_max" min="0" max="120" placeholder="Ex: 60">
+                </div>
+            </div>
+            <div class="form-row">
+                <label>Expiration (secondes)</label>
+                <input type="number" name="respiration_seconde" min="1" value="6">
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn-animated">Créer</button>
+                <a href="{{ path('app_admin_accueil') }}" class="link-muted">Annuler</a>
+            </div>
+        </form>
+        <div class="admin-footer">
+            <a href="{{ path('app_admin_accueil') }}" class="btn-muted">← Retour au tableau de bord</a>
+        </div>
+    </div>
+{% endblock %}
