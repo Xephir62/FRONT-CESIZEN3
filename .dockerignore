@@ -1,0 +1,13 @@
+vendor
+var
+public/assets
+.git
+.gitignore
+.github
+Dockerfile
+.dockerignore
+compose*.yaml
+.env.local
+.env.*.local
+tests
+README.md

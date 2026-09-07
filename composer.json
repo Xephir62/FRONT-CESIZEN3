@@ -1,5 +1,5 @@
 {
-    "name": "symfony/skeleton",
+    "name": "xephir62/front-cesizen",
     "type": "project",
     "license": "proprietary",
     "description": "A minimal Symfony project recommended to create bare bones applications",
@@ -19,6 +19,7 @@
         "symfony/maker-bundle": "^1.65",
         "symfony/monolog-bundle": "^3.0|^4.0",
         "symfony/runtime": "7.4.*",
+        "symfony/security-bundle": "7.4.*",
         "symfony/stimulus-bundle": "^2.32",
         "symfony/string": "7.4.*",
         "symfony/twig-bundle": "7.4.*",

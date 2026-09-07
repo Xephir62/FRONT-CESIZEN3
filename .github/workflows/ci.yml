@@ -1,0 +1,176 @@
+name: CI
+
+# À placer dans .github/workflows/ci.yml du dépôt front.
+#
+# Pas de job "tests avec base de données" : ce front n'a pas de persistance.
+
+on:
+    push:
+        branches: [main, develop]
+    pull_request:
+        branches: [main, develop]
+
+concurrency:
+    group: ci-${{ github.ref }}
+    cancel-in-progress: true
+
+env:
+    PHP_VERSION: "8.3"
+
+permissions:
+    contents: read
+
+jobs:
+    # ---------------------------------------------------------------------------
+    qualite:
+        name: Qualité du code
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Récupérer le code
+              uses: actions/checkout@v4
+
+            - name: Installer PHP
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: ${{ env.PHP_VERSION }}
+                  extensions: mbstring, intl, zip, ctype, iconv
+                  coverage: none
+                  tools: composer:v2
+                  ini-values: memory_limit=1G
+
+            - name: Valider composer.json et composer.lock
+              run: composer validate --strict
+
+            - name: Mettre en cache les dépendances
+              uses: actions/cache@v4
+              with:
+                  path: vendor
+                  key: composer-${{ env.PHP_VERSION }}-${{ hashFiles('composer.lock') }}
+                  restore-keys: composer-${{ env.PHP_VERSION }}-
+
+            - name: Installer les dépendances
+              run: composer install --no-interaction --no-progress --prefer-dist
+
+            - name: Lint syntaxique de src/
+              run: |
+                  ERREURS=0
+                  for FICHIER in $(find src -type f -name "*.php"); do
+                    if ! php -l "$FICHIER" > /dev/null 2>&1; then
+                      echo "::error file=$FICHIER::Erreur de syntaxe"
+                      php -l "$FICHIER"
+                      ERREURS=$((ERREURS + 1))
+                    fi
+                  done
+                  if [ "$ERREURS" -gt 0 ]; then
+                    echo "$ERREURS fichier(s) en erreur."
+                    exit 1
+                  fi
+                  echo "Syntaxe valide sur l'ensemble de src/."
+
+            - name: Lint des templates Twig
+              run: php bin/console lint:twig templates --no-interaction
+
+            - name: Lint des fichiers YAML
+              run: php bin/console lint:yaml config --no-interaction
+
+            - name: Auditer les dépendances
+              run: composer audit --locked
+
+    # ---------------------------------------------------------------------------
+    tests:
+        name: Tests
+        runs-on: ubuntu-latest
+
+        env:
+            APP_ENV: test
+            APP_DEBUG: 0
+
+        steps:
+            - name: Récupérer le code
+              uses: actions/checkout@v4
+
+            - name: Installer PHP
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: ${{ env.PHP_VERSION }}
+                  extensions: mbstring, intl, zip, ctype, iconv
+                  coverage: none
+                  tools: composer:v2
+                  ini-values: memory_limit=1G
+
+            - name: Mettre en cache les dépendances
+              uses: actions/cache@v4
+              with:
+                  path: vendor
+                  key: composer-${{ env.PHP_VERSION }}-${{ hashFiles('composer.lock') }}
+                  restore-keys: composer-${{ env.PHP_VERSION }}-
+
+            - name: Installer les dépendances
+              run: composer install --no-interaction --no-progress --prefer-dist
+
+            - name: Vérifier que le conteneur Symfony se compile
+              run: php bin/console cache:warmup --env=prod --no-debug
+
+            - name: Compiler les assets
+              run: php bin/console asset-map:compile --no-interaction
+
+            - name: Exécuter PHPUnit
+              # --if-present équivalent : ne casse pas tant qu'aucun test n'existe.
+              run: |
+                  if [ -f vendor/bin/phpunit ]; then
+                    vendor/bin/phpunit --testdox
+                  else
+                    echo "PHPUnit n'est pas installé — étape ignorée."
+                    echo "Installer avec : composer require --dev symfony/test-pack"
+                  fi
+
+    # ---------------------------------------------------------------------------
+    docker:
+        name: Build de l'image
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Récupérer le code
+              uses: actions/checkout@v4
+
+            - name: Préparer Buildx
+              uses: docker/setup-buildx-action@v3
+
+            - name: Construire l'image
+              uses: docker/build-push-action@v6
+              with:
+                  context: .
+                  push: false
+                  load: true
+                  tags: front-cesizen:ci
+                  cache-from: type=gha
+                  cache-to: type=gha,mode=max
+
+            - name: Vérifier que le conteneur démarre et répond
+              run: |
+                  docker run -d --name ci-front -p 8081:80 \
+                    -e APP_ENV=prod -e APP_DEBUG=0 \
+                    -e APP_SECRET=secret_de_test_ci \
+                    front-cesizen:ci
+
+                  for i in $(seq 1 30); do
+                    ETAT=$(docker inspect --format '{{.State.Health.Status}}' ci-front 2>/dev/null || echo "starting")
+                    echo "Tentative $i/30 — état : $ETAT"
+                    if [ "$ETAT" = "healthy" ]; then
+                      docker rm -f ci-front
+                      exit 0
+                    fi
+                    if [ "$ETAT" = "unhealthy" ]; then
+                      docker logs ci-front
+                      docker rm -f ci-front
+                      echo "::error::Le conteneur est en échec."
+                      exit 1
+                    fi
+                    sleep 3
+                  done
+
+                  docker logs ci-front
+                  docker rm -f ci-front
+                  echo "::error::Le conteneur n'est jamais devenu sain."
+                  exit 1
